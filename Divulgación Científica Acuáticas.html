@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="slides-format" content="viewport">
+<title>Divulgación Científica y Tenencia Responsable de Especies Acuáticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@12/dist/motion.js"></script>
+<style type="text/tailwindcss">
+@theme {
+--color-bg: #0a1628;
+--color-bg-deep: #060e1a;
+--color-surface: #132035;
+--color-text: #e8f0f8;
+--color-text-secondary: #b0c4d8;
+--color-text-muted: #6a8faf;
+--color-accent-1: #00BCD4;
+--color-accent-2: #4DD0E1;
+--color-accent-3: #FFB74D;
+--color-glass-bg: rgba(255,255,255,0.05);
+--color-glass-border: rgba(255,255,255,0.08);
+--color-vignette: rgba(0,0,0,0.45);
+--font-display: 'Instrument Serif', Georgia, serif;
+--font-body: 'Inter', sans-serif;
+}
+</style>
+<style>
+:root { --color-bg: #0a1628; --color-text: #e8f0f8; --glow-color-rgb: 0,188,212; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { background: var(--color-bg); margin: 0; }
+body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+.deck { width: 100vw; height: 100vh; position: relative; }
+.slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+.slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+.slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1100px; padding: clamp(1.5rem, 4vw, 4rem); }
+.nav-controls { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: var(--color-glass-bg); backdrop-filter: blur(10px); padding: 10px 24px; border-radius: 40px; border: 1px solid var(--color-glass-border); }
+.nav-btn { width: 40px; height: 40px; border: none; background: var(--color-glass-bg); color: var(--color-accent-1); border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+.nav-btn:hover { background: var(--color-glass-border); }
+.slide-dots { display: flex; gap: 8px; }
+.slide-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-glass-border); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+.slide-dots .dot.active { background: var(--color-accent-1); transform: scale(1.3); }
+.slide-counter { font-size: 0.8rem; color: var(--color-text-muted); min-width: 40px; text-align: center; }
+.reveal { opacity: 0; transform: translateY(20px); }
+.text-glow { text-shadow: 0 0 20px rgba(var(--glow-color-rgb), 0.5), 0 0 40px rgba(var(--glow-color-rgb), 0.2); }
+.stat-glow { text-shadow: 0 0 30px rgba(var(--glow-color-rgb), 0.6), 0 0 60px rgba(var(--glow-color-rgb), 0.25); }
+@keyframes glow-pulse {
+0%, 100% { text-shadow: 0 0 20px rgba(var(--glow-color-rgb), 0.5), 0 0 40px rgba(var(--glow-color-rgb), 0.2); }
+50% { text-shadow: 0 0 30px rgba(var(--glow-color-rgb), 0.8), 0 0 60px rgba(var(--glow-color-rgb), 0.3); }
+}
+.glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
+@keyframes float-slow {
+0% { transform: translate(0, 0) scale(1); }
+25% { transform: translate(60px, -50px) scale(1.12); }
+50% { transform: translate(-40px, 40px) scale(0.9); }
+75% { transform: translate(50px, 20px) scale(1.08); }
+100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes float-drift {
+0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+33% { transform: translate(-50px, -60px) scale(1.15) rotate(3deg); }
+66% { transform: translate(40px, 30px) scale(0.88) rotate(-2deg); }
+100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+@keyframes swim-1 {
+0% { transform: translate(0, 0) rotateY(0deg); }
+25% { transform: translate(100px, -30px) rotateY(0deg); }
+50% { transform: translate(200px, 20px) rotateY(180deg); }
+75% { transform: translate(100px, -20px) rotateY(180deg); }
+100% { transform: translate(0, 0) rotateY(360deg); }
+}
+@keyframes swim-2 {
+0% { transform: translate(0, 0) rotateY(0deg); }
+30% { transform: translate(-80px, 40px) rotateY(0deg); }
+60% { transform: translate(-160px, -30px) rotateY(180deg); }
+90% { transform: translate(-80px, 20px) rotateY(180deg); }
+100% { transform: translate(0, 0) rotateY(360deg); }
+}
+@keyframes swim-3 {
+0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+20% { transform: translate(70px, 50px) scale(1.1) rotate(5deg); }
+40% { transform: translate(140px, -40px) scale(0.9) rotate(-5deg); }
+60% { transform: translate(70px, 60px) scale(1.05) rotate(3deg); }
+80% { transform: translate(-30px, -20px) scale(0.95) rotate(-3deg); }
+100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+@keyframes swim-4 {
+0% { transform: translate(0, 0) rotateY(0deg) scale(1); }
+25% { transform: translate(-120px, -40px) rotateY(180deg) scale(1.08); }
+50% { transform: translate(-240px, 30px) rotateY(360deg) scale(0.92); }
+75% { transform: translate(-120px, -30px) rotateY(540deg) scale(1.05); }
+100% { transform: translate(0, 0) rotateY(720deg) scale(1); }
+}
+.gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 10s ease-in-out infinite; }
+.blob:nth-child(2) { animation: float-drift 14s ease-in-out infinite; }
+.blob:nth-child(3) { animation: float-slow 18s ease-in-out infinite reverse; }
+.fish { position: absolute; font-size: 3rem; z-index: 1; pointer-events: none; opacity: 0.7; filter: drop-shadow(0 0 10px rgba(0,188,212,0.4)); }
+.fish-1 { animation: swim-1 18s ease-in-out infinite; top: 15%; left: 10%; }
+.fish-2 { animation: swim-2 22s ease-in-out infinite; top: 60%; right: 15%; }
+.fish-3 { animation: swim-3 16s ease-in-out infinite; top: 35%; right: 20%; font-size: 2.5rem; }
+.fish-4 { animation: swim-4 20s ease-in-out infinite; bottom: 20%; left: 25%; font-size: 2.8rem; }
+.slide::before {
+content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+background-repeat: repeat; background-size: 256px 256px; opacity: 0.03; mix-blend-mode: overlay;
+}
+.slide::after {
+content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+background: radial-gradient(ellipse at center, transparent 50%, var(--color-vignette) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+.timeline-line { position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--color-accent-1), var(--color-accent-2)); }
+.timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--color-accent-1); box-shadow: 0 0 12px rgba(var(--glow-color-rgb), 0.6); position: absolute; left: 14px; }
+.prompt-box { background: rgba(0,188,212,0.08); border: 1px solid rgba(0,188,212,0.2); border-radius: 12px; padding: 1rem 1.2rem; font-family: 'Inter', monospace; font-size: 0.85rem; color: var(--color-accent-2); }
+</style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+<!-- SLIDE 1: TÍTULO -->
+<div class="slide slide-1 active" data-slide="1">
+<div class="gradient-mesh">
+<div class="blob" style="width: 500px; height: 500px; top: -100px; right: -100px; background: var(--color-accent-1); opacity: 0.15;"></div>
+<div class="blob" style="width: 350px; height: 350px; bottom: -80px; left: -60px; background: var(--color-accent-2); opacity: 0.12;"></div>
+<div class="blob" style="width: 200px; height: 200px; top: 40%; left: 15%; background: var(--color-accent-3); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="fish fish-4">🦈</div>
+<canvas class="particle-canvas" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content text-center">
+<div class="text-[100px] mb-4 animate-[float_3s_ease-in-out_infinite]">🐠</div>
+<h1 class="font-display text-[clamp(2rem,5vw,4rem)] font-bold bg-linear-to-br from-accent-1 via-accent-2 to-accent-1 bg-clip-text text-transparent tracking-tight mb-4 reveal">Divulgación Científica y Tenencia Responsable</h1>
+<p class="text-[clamp(0.85rem,1.4vw,1.2rem)] font-light text-text-muted tracking-[6px] uppercase reveal">Especies Acuáticas · 4PATAS.com.mx</p>
+<p class="text-sm text-text-muted mt-6 reveal">Presentación para estudiantes de Medicina Veterinaria</p>
+</div>
+</div>
+<!-- SLIDE 2: AGENDA -->
+<div class="slide slide-2" data-slide="2">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: -80px; right: -80px; background: var(--color-accent-1); opacity: 0.08;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -60px; left: -40px; background: var(--color-accent-2); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Recorrido</p>
+<h2 class="font-display text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-8 reveal">Agenda · 30 min</h2>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-linear-to-br from-accent-1 to-accent-2 flex items-center justify-center text-sm font-bold text-bg-deep">1</span><div><p class="font-semibold text-sm">La anécdota del Betta</p><p class="text-xs text-text-muted">Introducción irónica · 4 min</p></div></div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-linear-to-br from-accent-1 to-accent-2 flex items-center justify-center text-sm font-bold text-bg-deep">2</span><div><p class="font-semibold text-sm">Modelos de Divulgación</p><p class="text-xs text-text-muted">Déficit vs. Diálogo · 6 min</p></div></div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-linear-to-br from-accent-1 to-accent-2 flex items-center justify-center text-sm font-bold text-bg-deep">3</span><div><p class="font-semibold text-sm">Estrategia Digital</p><p class="text-xs text-text-muted">Redes sociales y contenido · 6 min</p></div></div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-linear-to-br from-accent-1 to-accent-2 flex items-center justify-center text-sm font-bold text-bg-deep">4</span><div><p class="font-semibold text-sm">Ingeniería de Prompts</p><p class="text-xs text-text-muted">Búsqueda científica con IA · 5 min</p></div></div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-linear-to-br from-accent-1 to-accent-2 flex items-center justify-center text-sm font-bold text-bg-deep">5</span><div><p class="font-semibold text-sm">SEO y Posicionamiento</p><p class="text-xs text-text-muted">Keywords y visibilidad web · 5 min</p></div></div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-linear-to-br from-accent-1 to-accent-2 flex items-center justify-center text-sm font-bold text-bg-deep">6</span><div><p class="font-semibold text-sm">Conclusión y Reflexión</p><p class="text-xs text-text-muted">El veterinario digital · 4 min</p></div></div>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 3: ANÉCDOTA DEL BETTA - Apertura -->
+<div class="slide slide-3" data-slide="3">
+<div class="gradient-mesh">
+<div class="blob" style="width: 400px; height: 400px; top: -60px; left: -80px; background: var(--color-accent-3); opacity: 0.1;"></div>
+<div class="blob" style="width: 300px; height: 300px; bottom: -40px; right: -60px; background: var(--color-accent-1); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-4">🐡</div>
+<canvas class="particle-canvas-ambient" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-2 reveal">Sección 1 · Introducción</p>
+<h2 class="font-display text-[clamp(1.8rem,4.5vw,3rem)] font-bold mb-6 reveal">🐟 "¿Alguien aquí ha tenido un pez Betta?"</h2>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-6 mb-5 reveal">
+<p class="text-text-secondary text-base leading-relaxed italic font-display">"Levanten la mano quienes han tenido un pez Betta en casa... Ahora levanten la mano quienes lo tuvieron en un <span class="text-accent-3 font-semibold">florero, un vaso o un recipiente más pequeño que su celular</span>... Perfecto. Acaban de confesar un crimen ante una sala llena de futuros veterinarios."</p>
+</div>
+<div class="grid grid-cols-3 gap-4">
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 text-center reveal">
+<p class="text-2xl font-bold text-accent-1 stat-glow" data-count="20" data-suffix=" L">0</p>
+<p class="text-xs text-text-muted mt-1">Litros mínimos que necesita</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 text-center reveal">
+<p class="text-2xl font-bold text-accent-3 stat-glow">24–28°C</p>
+<p class="text-xs text-text-muted mt-1">Temperatura ideal del agua</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 text-center reveal">
+<p class="text-2xl font-bold text-accent-2 stat-glow">5 años</p>
+<p class="text-xs text-text-muted mt-1">Esperanza de vida con cuidados</p>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 4: EL PROBLEMA BETTA -->
+<div class="slide slide-4" data-slide="4">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: -80px; right: 10%; background: var(--color-accent-3); opacity: 0.09;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: 10%; left: -40px; background: var(--color-accent-1); opacity: 0.07;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="fish fish-4">🐡</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-2 reveal">El problema real</p>
+<h2 class="font-display text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-6 reveal">Lo que nadie le dijo al dueño del Betta</h2>
+<div class="flex flex-col gap-4">
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-3 rounded-xl p-5 reveal">
+<div class="flex items-start gap-3">
+<span class="text-2xl">🏪</span>
+<div><p class="font-semibold text-accent-2">La industria del maltrato invisible</p><p class="text-sm text-text-secondary mt-1">PETA Asia documentó granjas en Tailandia que envían <span class="text-accent-3 font-semibold">100,000 bettas por semana</span>; hasta 1,000 mueren antes de llegar al distribuidor.</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-1 rounded-xl p-5 reveal">
+<div class="flex items-start gap-3">
+<span class="text-2xl">🧪</span>
+<div><p class="font-semibold text-accent-2">La ciencia lo confirma (Cambridge, 2024)</p><p class="text-sm text-text-secondary mt-1">El espacio y el enriquecimiento ambiental <span class="text-accent-1 font-semibold">modifican significativamente el comportamiento</span> del Betta splendens. Un recipiente pequeño y vacío = estrés crónico.</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-2 rounded-xl p-5 reveal">
+<div class="flex items-start gap-3">
+<span class="text-2xl">💡</span>
+<div><p class="font-semibold text-accent-2">La pregunta clave</p><p class="text-sm text-text-secondary mt-1">¿Por qué millones de personas siguen creyendo que un Betta puede vivir en un vaso? <span class="text-accent-1 font-semibold">Porque nadie les comunicó la ciencia correctamente.</span></p></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 5: DATOS DUROS - ACUARISMO EN CIFRAS -->
+<div class="slide slide-5" data-slide="5">
+<div class="gradient-mesh">
+<div class="blob" style="width: 400px; height: 400px; top: -90px; left: -60px; background: var(--color-accent-3); opacity: 0.10;"></div>
+<div class="blob" style="width: 300px; height: 300px; bottom: -60px; right: -40px; background: var(--color-accent-1); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-2 reveal">Datos duros</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.6rem)] font-bold mb-5 reveal">Acuarismo: la industria de la desinformación</h2>
+<div class="grid grid-cols-3 gap-5 mb-5">
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 text-center hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl font-black text-accent-1 stat-glow" data-count="6" data-prefix="$" data-suffix="B">$0</div>
+<p class="text-xs text-text-muted uppercase tracking-wider mt-2">Mercado global 2024</p>
+<p class="text-xs text-text-secondary mt-1">Peces ornamentales</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 text-center hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl font-black text-accent-2 stat-glow" data-count="12" data-suffix="M">0</div>
+<p class="text-xs text-text-muted uppercase tracking-wider mt-2">Hogares con peces</p>
+<p class="text-xs text-text-secondary mt-1">Solo en EE.UU. (APPA)</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 text-center hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl font-black text-accent-3 stat-glow" data-count="2000" data-suffix="+">0</div>
+<p class="text-xs text-text-muted uppercase tracking-wider mt-2">Especies comerciadas</p>
+<p class="text-xs text-text-secondary mt-1">Variedades a nivel global</p>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-3/20 rounded-xl p-4 reveal">
+<p class="text-sm text-text-secondary text-center">🔴 En Brasil, <span class="text-accent-3 font-bold">solo 13%</span> de dueños de animales de compañía eligen peces. Las razones de abandono: <span class="text-accent-1 font-semibold">falta de información, mortalidad y enfermedades</span>. Sin embargo, 72% quisiera volver a intentarlo.</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 6: ERRORES MÁS COMUNES DEL ACUARISMO -->
+<div class="slide slide-6" data-slide="6">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: 10%; right: -60px; background: var(--color-accent-2); opacity: 0.08;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -40px; left: 10%; background: var(--color-accent-3); opacity: 0.07;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-4">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-2 reveal">Top 5 errores fatales</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-4 reveal">¿Por qué mueren tantos peces en casa?</h2>
+<div class="flex flex-col gap-3">
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-red-500 rounded-xl p-4 reveal">
+<div class="flex items-start gap-3">
+<span class="text-xl">🔄</span>
+<div><p class="font-semibold text-red-400 text-sm">1. No ciclar el acuario</p><p class="text-xs text-text-secondary mt-1">Picos de amoníaco y nitritos causan el <span class="text-accent-3 font-semibold">"síndrome del tanque nuevo"</span>: mortalidad masiva en las primeras 2 semanas.</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-orange-500 rounded-xl p-4 reveal">
+<div class="flex items-start gap-3">
+<span class="text-xl">🐡</span>
+<div><p class="font-semibold text-orange-400 text-sm">2. Pecera redonda / espacio insuficiente</p><p class="text-xs text-text-secondary mt-1">Treviso (Italia) las <span class="text-accent-1 font-semibold">prohibió por ley</span>. Goldfish necesita <span class="font-semibold">100 L por ejemplar</span>; Betta mínimo 19 L (Oldfield, 2024).</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-yellow-500 rounded-xl p-4 reveal">
+<div class="flex items-start gap-3">
+<span class="text-xl">🍽️</span>
+<div><p class="font-semibold text-yellow-400 text-sm">3. Sobrealimentación</p><p class="text-xs text-text-secondary mt-1">Exceso de comida = polución orgánica → amoníaco tóxico. Los principiantes sobrecargan y sobrealimentan por ignorancia.</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-cyan-500 rounded-xl p-4 reveal">
+<div class="flex items-start gap-3">
+<span class="text-xl">🌡️</span>
+<div><p class="font-semibold text-cyan-400 text-sm">4. Sin control de temperatura</p><p class="text-xs text-text-secondary mt-1">Bettas: 24-28°C. Goldfish: 18-22°C. Un fallo de termostato desencadena <span class="text-accent-3 font-semibold">inmunocompromiso y muerte súbita</span>.</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-purple-500 rounded-xl p-4 reveal">
+<div class="flex items-start gap-3">
+<span class="text-xl">🐠</span>
+<div><p class="font-semibold text-purple-400 text-sm">5. Especies incompatibles</p><p class="text-xs text-text-secondary mt-1">Peces territoriales en espacios pequeños → persecuciones, aletas mordidas y estrés crónico que mata silenciosamente.</p></div>
+</div>
+</div>
+</div>
+<p class="text-xs text-text-muted text-center mt-3 reveal">📊 Un Goldfish puede vivir <span class="text-accent-1 font-bold">hasta 43 años</span> con cuidados óptimos. En pecera redonda, la mayoría muere en semanas.</p>
+</div>
+</div>
+<!-- SLIDE 7: MODELOS DIVULGACIÓN - Título sección -->
+<div class="slide slide-7" data-slide="7">
+<div class="gradient-mesh">
+<div class="blob" style="width: 450px; height: 450px; top: -100px; left: 20%; background: var(--color-accent-1); opacity: 0.12;"></div>
+<div class="blob" style="width: 300px; height: 300px; bottom: -60px; right: 10%; background: var(--color-accent-2); opacity: 0.1;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="fish fish-4">🦈</div>
+<canvas class="particle-canvas-ambient" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content text-center">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-4 reveal">Sección 2</p>
+<h2 class="font-display text-[clamp(2.2rem,5vw,3.5rem)] font-bold bg-linear-to-br from-accent-1 via-accent-2 to-accent-1 bg-clip-text text-transparent reveal">Modelos de Divulgación Científica</h2>
+<p class="text-lg text-text-secondary mt-4 max-w-2xl mx-auto reveal">¿Cómo comunicamos la ciencia? Del monólogo autoritario al diálogo transformador</p>
+</div>
+</div>
+<!-- SLIDE 8: MODELO DÉFICIT -->
+<div class="slide slide-8" data-slide="8">
+<div class="gradient-mesh">
+<div class="blob" style="width: 300px; height: 300px; top: -60px; right: -60px; background: #FF5252; opacity: 0.08;"></div>
+<div class="blob" style="width: 200px; height: 200px; bottom: -40px; left: 20%; background: var(--color-accent-1); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-red-400 mb-2 reveal">⚠️ Modelo obsoleto</p>
+<h2 class="font-display text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-6 reveal">El Modelo del Déficit</h2>
+<div class="grid grid-cols-2 gap-6 items-start">
+<div class="reveal">
+<div class="bg-glass-bg backdrop-blur-xl border border-red-400/20 rounded-xl p-6">
+<p class="text-3xl mb-3">🔇</p>
+<p class="font-semibold text-red-300 mb-2">Comunicación unidireccional</p>
+<p class="text-sm text-text-secondary leading-relaxed">Nace en los años 70. Premisa: el público es <span class="text-red-300">ignorante</span> y debe ser "llenado" con conocimiento científico. El experto habla → el público escucha.</p>
+</div>
+</div>
+<div class="reveal">
+<div class="bg-glass-bg backdrop-blur-xl border border-red-400/20 rounded-xl p-6">
+<p class="text-3xl mb-3">❌</p>
+<p class="font-semibold text-red-300 mb-2">¿Por qué ya no funciona?</p>
+<ul class="text-sm text-text-secondary space-y-2 mt-2">
+<li>• Es excluyente y selectivo con sus públicos</li>
+<li>• Ignora saberes y contextos locales</li>
+<li>• No genera apropiación del conocimiento</li>
+<li>• El público rechaza la postura paternalista</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 mt-5 reveal">
+<p class="text-sm text-text-muted text-center italic">"Decirle a alguien 'tu Betta necesita 20 litros' sin contexto ni empatía es modelo de déficit puro. No genera cambio de comportamiento."</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 9: MODELO DIÁLOGO + PARTICIPATIVO -->
+<div class="slide slide-9" data-slide="9">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: -60px; left: -60px; background: var(--color-accent-1); opacity: 0.1;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -40px; right: -40px; background: var(--color-accent-2); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-4">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">✅ Los modelos que sí funcionan</p>
+<h2 class="font-display text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-6 reveal">Diálogo y Participación</h2>
+<div class="grid grid-cols-2 gap-6">
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-1/20 rounded-xl p-6 hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-3">🗣️</p>
+<p class="font-semibold text-accent-1 text-lg mb-2">Modelo de Diálogo</p>
+<ul class="text-sm text-text-secondary space-y-2">
+<li>• Relación de <span class="text-accent-1 font-semibold">igualdad</span> entre científicos y público</li>
+<li>• Comunicación bidireccional</li>
+<li>• El diálogo como precondición para resolver desacuerdos</li>
+<li>• Ejemplo: un MVZ que pregunta al tutor <em>"¿qué sabes de tu Betta?"</em></li>
+</ul>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-2/20 rounded-xl p-6 hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-3">🤝</p>
+<p class="font-semibold text-accent-2 text-lg mb-2">Modelo Participativo</p>
+<ul class="text-sm text-text-secondary space-y-2">
+<li>• Reconoce <span class="text-accent-2 font-semibold">múltiples formas de conocimiento</span></li>
+<li>• Incluye valores, cultura y contexto social</li>
+<li>• Co-construcción del saber: ciencia ciudadana</li>
+<li>• Ejemplo: comunidad de acuaristas + veterinarios en redes</li>
+</ul>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 mt-5 text-center reveal">
+<p class="text-sm text-accent-1 font-semibold">🎯 La CPC promueve comunicación bidireccional: el público es interlocutor activo, no receptor pasivo.</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 10: COMPARATIVA MODELOS -->
+<div class="slide slide-10" data-slide="10">
+<div class="gradient-mesh">
+<div class="blob" style="width: 300px; height: 300px; top: 10%; right: -60px; background: var(--color-accent-1); opacity: 0.07;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -40px; left: 10%; background: var(--color-accent-3); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Resumen visual</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-6 reveal">Tres modelos, un objetivo</h2>
+<div class="grid grid-cols-3 gap-5">
+<div class="bg-glass-bg backdrop-blur-xl border border-red-400/15 rounded-xl p-5 text-center hover:-translate-y-1 transition reveal">
+<p class="text-4xl mb-3">📢</p>
+<p class="font-bold text-red-300 text-sm uppercase tracking-wide">Déficit</p>
+<p class="text-xs text-text-muted mt-2 leading-relaxed">Yo sé → tú no sabes → te enseño</p>
+<div class="mt-3 text-xs bg-red-400/10 rounded-lg p-2 text-red-300">Unidireccional</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-1/15 rounded-xl p-5 text-center hover:-translate-y-1 transition reveal">
+<p class="text-4xl mb-3">💬</p>
+<p class="font-bold text-accent-1 text-sm uppercase tracking-wide">Diálogo</p>
+<p class="text-xs text-text-muted mt-2 leading-relaxed">Conversemos → aprendamos juntos → decidamos</p>
+<div class="mt-3 text-xs bg-accent-1/10 rounded-lg p-2 text-accent-1">Bidireccional</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-2/15 rounded-xl p-5 text-center hover:-translate-y-1 transition reveal">
+<p class="text-4xl mb-3">🌐</p>
+<p class="font-bold text-accent-2 text-sm uppercase tracking-wide">Participativo</p>
+<p class="text-xs text-text-muted mt-2 leading-relaxed">Co-creemos → tus saberes importan → transformemos</p>
+<div class="mt-3 text-xs bg-accent-2/10 rounded-lg p-2 text-accent-2">Multidireccional</div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 mt-5 reveal">
+<p class="text-sm text-text-secondary text-center">📌 En redes sociales, el <span class="text-accent-1 font-semibold">modelo de diálogo y participativo</span> se traduce en comentarios, encuestas, casos clínicos compartidos y ciencia ciudadana digital.</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 11: ESTRATEGIA DIGITAL - Título -->
+<div class="slide slide-11" data-slide="11">
+<div class="gradient-mesh">
+<div class="blob" style="width: 450px; height: 450px; top: -100px; right: 15%; background: var(--color-accent-2); opacity: 0.12;"></div>
+<div class="blob" style="width: 300px; height: 300px; bottom: -60px; left: 10%; background: var(--color-accent-1); opacity: 0.1;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="fish fish-4">🦈</div>
+<canvas class="particle-canvas-ambient" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content text-center">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-2 mb-4 reveal">Sección 3</p>
+<h2 class="font-display text-[clamp(2.2rem,5vw,3.5rem)] font-bold bg-linear-to-br from-accent-2 via-accent-1 to-accent-2 bg-clip-text text-transparent reveal">Estrategia Digital</h2>
+<p class="text-lg text-text-secondary mt-4 max-w-2xl mx-auto reveal">Cómo difundir ciencia veterinaria a través de redes sociales y medios electrónicos</p>
+</div>
+</div>
+<!-- SLIDE 12: REDES SOCIALES -->
+<div class="slide slide-12" data-slide="12">
+<div class="gradient-mesh">
+<div class="blob" style="width: 300px; height: 300px; top: -50px; left: -50px; background: var(--color-accent-2); opacity: 0.08;"></div>
+<div class="blob" style="width: 200px; height: 200px; bottom: -30px; right: 10%; background: var(--color-accent-3); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-4">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-2 mb-2 reveal">Plataformas clave</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-6 reveal">El veterinario en redes sociales</h2>
+<div class="grid grid-cols-2 gap-5">
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<p class="text-2xl mb-2">📸</p>
+<p class="font-semibold text-accent-1">Instagram &amp; TikTok</p>
+<p class="text-xs text-text-secondary mt-2">Reels de casos clínicos, carruseles educativos, Stories con encuestas. @andresantosvet: +300K seguidores divulgando veterinaria.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<p class="text-2xl mb-2">🎬</p>
+<p class="font-semibold text-accent-1">YouTube</p>
+<p class="text-xs text-text-secondary mt-2">Videos largos de guías completas, procedimientos veterinarios y explicaciones detalladas con alto SEO orgánico.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<p class="text-2xl mb-2">👥</p>
+<p class="font-semibold text-accent-1">Facebook</p>
+<p class="text-xs text-text-secondary mt-2">Grupos temáticos, eventos y debates. La SEAAV alcanzó el top 10 de sociedades científicas más influyentes en RRSS España.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 hover:-translate-y-1 transition reveal">
+<p class="text-2xl mb-2">🎙️</p>
+<p class="font-semibold text-accent-1">Podcast &amp; Blog</p>
+<p class="text-xs text-text-secondary mt-2">Contenido en profundidad. 4PATAS utiliza el podcast "Petcast" y artículos web para divulgar bienestar animal con rigor.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 13: FÓRMULA DE CONTENIDO -->
+<div class="slide slide-13" data-slide="13">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: -70px; right: -50px; background: var(--color-accent-1); opacity: 0.08;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -40px; left: -30px; background: var(--color-accent-3); opacity: 0.07;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-2 mb-2 reveal">Receta para viralizar ciencia</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-6 reveal">La fórmula del contenido científico</h2>
+<div class="flex flex-col gap-4">
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-1 rounded-xl p-5 reveal">
+<p class="font-semibold text-accent-1">📖 Storytelling + Dato duro</p>
+<p class="text-sm text-text-secondary mt-1">"La historia de Nemo que nadie quiere contar" + "El 90% de peces payaso en cautiverio proviene de captura silvestre."</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-2 rounded-xl p-5 reveal">
+<p class="font-semibold text-accent-2">🎯 Gancho emocional + Evidencia</p>
+<p class="text-sm text-text-secondary mt-1">Comienza con una imagen impactante o pregunta provocadora. Después respalda con fuentes científicas verificables.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-3 rounded-xl p-5 reveal">
+<p class="font-semibold text-accent-3">🔄 Llamado a la acción participativo</p>
+<p class="text-sm text-text-secondary mt-1">No termines con "sigue nuestro perfil". Termina con: "¿Tu acuario tiene calentador? Cuéntanos en comentarios." Eso es modelo de diálogo.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 14: INGENIERÍA DE PROMPTS - Título -->
+<div class="slide slide-14" data-slide="14">
+<div class="gradient-mesh">
+<div class="blob" style="width: 400px; height: 400px; top: -80px; left: 20%; background: var(--color-accent-3); opacity: 0.1;"></div>
+<div class="blob" style="width: 300px; height: 300px; bottom: -50px; right: 15%; background: var(--color-accent-1); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="fish fish-4">🦈</div>
+<canvas class="particle-canvas-ambient" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content text-center">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-4 reveal">Sección 4</p>
+<h2 class="font-display text-[clamp(2rem,5vw,3.2rem)] font-bold bg-linear-to-br from-accent-3 via-accent-1 to-accent-3 bg-clip-text text-transparent reveal">Ingeniería de Prompts</h2>
+<p class="text-lg text-text-secondary mt-4 max-w-2xl mx-auto reveal">Cómo buscar fuentes científicas con IA de forma óptima</p>
+</div>
+</div>
+<!-- SLIDE 15: PROMPT VS BÚSQUEDA -->
+<div class="slide slide-15" data-slide="15">
+<div class="gradient-mesh">
+<div class="blob" style="width: 300px; height: 300px; top: -60px; right: -50px; background: var(--color-accent-3); opacity: 0.08;"></div>
+<div class="blob" style="width: 200px; height: 200px; bottom: -30px; left: 10%; background: var(--color-accent-1); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-4">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-2 reveal">Conceptos fundamentales</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-6 reveal">Prompt ≠ Búsqueda tradicional</h2>
+<div class="grid grid-cols-2 gap-6">
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-3/20 rounded-xl p-6 hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-3">🔍</p>
+<p class="font-semibold text-accent-3 mb-2">Búsqueda tradicional</p>
+<div class="prompt-box mt-3" style="border-color: rgba(255,183,77,0.3); background: rgba(255,183,77,0.05); color: #FFB74D;">
+pez betta cuidados
+</div>
+<p class="text-xs text-text-muted mt-3">Palabras clave sueltas → resultados genéricos, blogs, tiendas online</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-1/20 rounded-xl p-6 hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-3">🧠</p>
+<p class="font-semibold text-accent-1 mb-2">Prompt optimizado</p>
+<div class="prompt-box mt-3">
+"Busca artículos científicos publicados entre 2020 y 2025 sobre el efecto del enriquecimiento ambiental en Betta splendens. Usa solo fuentes de PubMed o Scopus."
+</div>
+<p class="text-xs text-text-muted mt-3">Instrucción contextualizada → resultados precisos, académicos</p>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 16: ESTRUCTURA DE UN BUEN PROMPT -->
+<div class="slide slide-16" data-slide="16">
+<div class="gradient-mesh">
+<div class="blob" style="width: 300px; height: 300px; top: -50px; left: -40px; background: var(--color-accent-1); opacity: 0.08;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -30px; right: -30px; background: var(--color-accent-3); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Receta práctica</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-5 reveal">Anatomía de un prompt científico</h2>
+<div class="flex flex-col gap-3">
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-1 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-accent-1 font-bold">1. ROL →</span> <span class="text-text-secondary">"Actúa como un investigador en medicina de organismos acuáticos"</span></p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-2 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-accent-2 font-bold">2. TAREA →</span> <span class="text-text-secondary">"Encuentra los 5 artículos más citados sobre bienestar en peces ornamentales"</span></p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-3 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-accent-3 font-bold">3. CONTEXTO →</span> <span class="text-text-secondary">"Publicados entre 2020-2025, indexados en PubMed o Scopus"</span></p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-green-400 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-green-400 font-bold">4. FORMATO →</span> <span class="text-text-secondary">"Preséntalo en tabla con: autor, año, DOI y hallazgo principal"</span></p>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-1/20 rounded-xl p-4 mt-4 reveal">
+<p class="text-xs text-text-muted text-center">💡 <span class="text-accent-1">Tip en Perplexity:</span> Usa el filtro "Academic" para restringir resultados a papers revisados por pares. También puedes usar la función de búsqueda profunda (Deep Research).</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 17: GEMS DE GEMINI -->
+<div class="slide slide-17" data-slide="17">
+<div class="gradient-mesh">
+<div class="blob" style="width: 400px; height: 400px; top: -80px; left: -40px; background: var(--color-accent-1); opacity: 0.10;"></div>
+<div class="blob" style="width: 280px; height: 280px; bottom: -50px; right: -30px; background: var(--color-accent-2); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-4">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Nivel avanzado</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.6rem)] font-bold mb-5 reveal">Gems de Gemini: Tu asistente de IA personalizado</h2>
+<div class="grid grid-cols-2 gap-5">
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-6 hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl mb-3">💎</div>
+<h3 class="text-accent-1 font-bold text-sm mb-2">¿Qué es un Gem?</h3>
+<p class="text-xs text-text-secondary">Es una <span class="text-accent-2 font-semibold">instancia personalizada de Gemini</span> con instrucciones propias que recuerda tu contexto. Funciona como un experto especializado que siempre responde según tus reglas.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-6 hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl mb-3">⚡</div>
+<h3 class="text-accent-3 font-bold text-sm mb-2">¿Para qué sirve en veterinaria?</h3>
+<p class="text-xs text-text-secondary">Automatiza tareas repetitivas: revisión de literatura, resúmenes de papers, análisis de síntomas clínicos, generación de contenido divulgativo — <span class="text-accent-1 font-semibold">con lenguaje natural</span>.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-6 hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl mb-3">📁</div>
+<h3 class="text-accent-2 font-bold text-sm mb-2">Acepta archivos</h3>
+<p class="text-xs text-text-secondary">Puedes subir PDFs de papers, guías clínicas o bases de datos para que tu Gem los use como referencia permanente en cada conversación.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-6 hover:-translate-y-1 hover:shadow-xl transition reveal">
+<div class="text-3xl mb-3">🔗</div>
+<h3 class="text-accent-1 font-bold text-sm mb-2">Integración Workspace</h3>
+<p class="text-xs text-text-secondary">Gems se integran con Gmail, Docs, Drive y Sheets. Automatiza flujos completos con <span class="text-accent-3 font-semibold">Workspace Flows</span> (Google Cloud Next 2025).</p>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 18: CÓMO CREAR UN GEM -->
+<div class="slide slide-18" data-slide="18">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: -70px; right: -50px; background: var(--color-accent-3); opacity: 0.09;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -40px; left: -30px; background: var(--color-accent-2); opacity: 0.07;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Tutorial en vivo</p>
+<h2 class="font-display text-[clamp(1.4rem,3vw,2.2rem)] font-bold mb-4 reveal">Crea tu Gem: "Asistente Veterinario Acuático"</h2>
+<div class="flex flex-col gap-3">
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-1 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-accent-1 font-bold">Paso 1 →</span> <span class="text-text-secondary">gemini.google.com → Explorar Gems → <span class="text-accent-2 font-semibold">Nueva Gem</span></span></p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-2 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-accent-2 font-bold">Paso 2 → Nombre:</span> <span class="text-text-secondary">"MVZ Acuático - 4PATAS"</span></p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-3 rounded-xl p-4 reveal">
+<p class="text-xs"><span class="text-accent-3 font-bold">Paso 3 → Instrucciones:</span></p>
+<div class="bg-bg-deep/50 rounded-lg p-3 mt-2 border border-glass-border">
+<p class="text-xs text-text-muted font-mono leading-relaxed">🎭 <span class="text-accent-1">Personalidad:</span> "Eres un veterinario especialista en organismos acuáticos"<br>📋 <span class="text-accent-2">Tarea:</span> "Analiza consultas sobre peces ornamentales y genera fichas de cuidado basadas en evidencia científica"<br>🔍 <span class="text-accent-3">Contexto:</span> "Siempre cita fuentes; prioriza artículos de PubMed y manuales MSD Veterinary"<br>📐 <span class="text-green-400">Formato:</span> "Responde en viñetas, con lenguaje accesible para público general"</p>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-green-400 rounded-xl p-4 reveal">
+<p class="text-sm"><span class="text-green-400 font-bold">Paso 4 →</span> <span class="text-text-secondary">Sube archivos (PDFs de guías clínicas) → Clic en <span class="text-accent-1 font-semibold">Guardar</span></span></p>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-1/20 rounded-xl p-3 mt-3 reveal">
+<p class="text-xs text-text-muted text-center">💡 <span class="text-accent-1">Pro tip:</span> Usa "Gemini para reescribir instrucciones" — escribe 2 oraciones y Gemini genera instrucciones completas automáticamente.</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 19: SEO - Título sección -->
+<div class="slide slide-19" data-slide="19">
+<div class="gradient-mesh">
+<div class="blob" style="width: 400px; height: 400px; top: -90px; right: 20%; background: var(--color-accent-1); opacity: 0.12;"></div>
+<div class="blob" style="width: 280px; height: 280px; bottom: -50px; left: 15%; background: var(--color-accent-3); opacity: 0.1;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="fish fish-4">🦈</div>
+<canvas class="particle-canvas" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content text-center">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-4 reveal">Sección 5</p>
+<h2 class="font-display text-[clamp(2rem,5vw,3.2rem)] font-bold bg-linear-to-br from-accent-1 via-accent-3 to-accent-1 bg-clip-text text-transparent reveal">SEO y Posicionamiento Web</h2>
+<p class="text-lg text-text-secondary mt-4 max-w-2xl mx-auto reveal">Cómo hacer que tu contenido científico aparezca primero en Google</p>
+</div>
+</div>
+<!-- SLIDE 20: CÓMO FUNCIONA EL SEO -->
+<div class="slide slide-20" data-slide="20">
+<div class="gradient-mesh">
+<div class="blob" style="width: 300px; height: 300px; top: -50px; right: -40px; background: var(--color-accent-1); opacity: 0.08;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -40px; left: -30px; background: var(--color-accent-3); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-4">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Lo básico que debes saber</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-5 reveal">¿Cómo decide Google qué mostrar primero?</h2>
+<div class="grid grid-cols-3 gap-4">
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 text-center hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-2">🔑</p>
+<p class="font-semibold text-accent-1 text-sm">Palabras clave</p>
+<p class="text-xs text-text-secondary mt-2">Google rastrea qué palabras usa tu contenido y las compara con lo que la gente busca.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 text-center hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-2">📊</p>
+<p class="font-semibold text-accent-1 text-sm">Autoridad del sitio</p>
+<p class="text-xs text-text-secondary mt-2">Mientras más sitios confiables enlacen tu contenido, Google lo considera más relevante.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-5 text-center hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-2">🧑‍💻</p>
+<p class="font-semibold text-accent-1 text-sm">Experiencia del usuario</p>
+<p class="text-xs text-text-secondary mt-2">Velocidad de carga, diseño responsive, tiempo de lectura y tasa de rebote.</p>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-glass-border rounded-xl p-4 mt-5 reveal">
+<p class="text-sm text-text-secondary text-center">
+<span class="text-accent-3 font-bold">Ejemplo real:</span> "peluquería para animales de compañía" tiene <span class="text-accent-1">50 búsquedas/mes</span>, pero "peluquería para perros" tiene <span class="text-accent-1 font-bold">720 búsquedas/mes</span>. La keyword correcta multiplica tu visibilidad ×14.
+</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 21: HERRAMIENTAS SEO -->
+<div class="slide slide-21" data-slide="21">
+<div class="gradient-mesh">
+<div class="blob" style="width: 350px; height: 350px; top: -70px; left: -50px; background: var(--color-accent-3); opacity: 0.08;"></div>
+<div class="blob" style="width: 250px; height: 250px; bottom: -30px; right: -30px; background: var(--color-accent-1); opacity: 0.06;"></div>
+</div>
+<div class="fish fish-2">🐠</div>
+<div class="fish fish-3">🐟</div>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-3 mb-2 reveal">Herramientas gratuitas</p>
+<h2 class="font-display text-[clamp(1.6rem,3.5vw,2.4rem)] font-bold mb-5 reveal">Tu kit SEO veterinario</h2>
+<div class="flex flex-col gap-4">
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-1 rounded-xl p-5 reveal">
+<div class="flex items-start gap-3">
+<span class="text-2xl">📈</span>
+<div><p class="font-semibold text-accent-1">Google Trends</p><p class="text-xs text-text-secondary mt-1">Compara tendencias: ¿la gente busca más "pez betta enfermo" o "enfermedades pez betta"? Detecta picos estacionales y regiones con mayor interés.</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-2 rounded-xl p-5 reveal">
+<div class="flex items-start gap-3">
+<span class="text-2xl">🔧</span>
+<div><p class="font-semibold text-accent-2">Google Keyword Planner</p><p class="text-xs text-text-secondary mt-1">Volumen exacto de búsquedas y competencia. Identifica keywords de "cola larga" (más específicas, menos competencia, más conversión).</p></div>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border-l-4 border-accent-3 rounded-xl p-5 reveal">
+<div class="flex items-start gap-3">
+<span class="text-2xl">💡</span>
+<div><p class="font-semibold text-accent-3">Answer The Public</p><p class="text-xs text-text-secondary mt-1">Genera preguntas reales que la gente hace sobre tu tema. Ideal para crear contenido que responda dudas: "¿por qué mi pez betta no come?"</p></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE 22: CONCLUSIÓN -->
+<div class="slide slide-22" data-slide="22">
+<div class="gradient-mesh">
+<div class="blob" style="width: 450px; height: 450px; top: -80px; right: -80px; background: var(--color-accent-1); opacity: 0.14;"></div>
+<div class="blob" style="width: 350px; height: 350px; bottom: -60px; left: -60px; background: var(--color-accent-2); opacity: 0.12;"></div>
+<div class="blob" style="width: 200px; height: 200px; top: 40%; left: 50%; background: var(--color-accent-3); opacity: 0.08;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<canvas class="particle-canvas-ambient" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content">
+<p class="uppercase tracking-[0.12em] text-sm text-accent-1 mb-2 reveal">Sección 6 · Reflexión final</p>
+<h2 class="font-display text-[clamp(1.8rem,4.5vw,3rem)] font-bold mb-6 reveal">El veterinario como divulgador digital</h2>
+<div class="grid grid-cols-2 gap-5">
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-1/20 rounded-xl p-6 hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-3">🩺</p>
+<p class="font-semibold text-accent-1 mb-2">Ya no basta con saber</p>
+<p class="text-sm text-text-secondary">El conocimiento que no se comunica no transforma. Miles de animales acuáticos sufren porque la información correcta no llega a sus cuidadores.</p>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-2/20 rounded-xl p-6 hover:-translate-y-1 transition reveal">
+<p class="text-3xl mb-3">📱</p>
+<p class="font-semibold text-accent-2 mb-2">Tu consultorio es también digital</p>
+<p class="text-sm text-text-secondary">Un Reel bien hecho puede educar a más tutores en un día que 100 consultas presenciales. Domina las herramientas: IA, SEO, storytelling.</p>
+</div>
+</div>
+<div class="bg-glass-bg backdrop-blur-xl border border-accent-3/20 rounded-xl p-5 mt-5 text-center reveal">
+<p class="text-base text-accent-3 font-display italic">"La divulgación científica no es un lujo: es una responsabilidad ética del profesional veterinario en la era digital."</p>
+</div>
+</div>
+</div>
+<!-- SLIDE 23: CIERRE -->
+<div class="slide slide-23" data-slide="23">
+<div class="gradient-mesh">
+<div class="blob" style="width: 500px; height: 500px; top: -100px; right: -80px; background: var(--color-accent-1); opacity: 0.15;"></div>
+<div class="blob" style="width: 350px; height: 350px; bottom: -70px; left: -50px; background: var(--color-accent-2); opacity: 0.12;"></div>
+<div class="blob" style="width: 200px; height: 200px; top: 30%; left: 40%; background: var(--color-accent-3); opacity: 0.1;"></div>
+</div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐟</div>
+<div class="fish fish-3">🐡</div>
+<div class="fish fish-4">🦈</div>
+<canvas class="particle-canvas" style="position: absolute; inset: 0; z-index: 1;"></canvas>
+<div class="content text-center">
+<div class="text-[100px] mb-4 animate-[float_3s_ease-in-out_infinite] reveal">🐾</div>
+<h2 class="font-display text-[clamp(2.2rem,5vw,3.5rem)] font-bold bg-linear-to-br from-accent-1 via-accent-2 to-accent-1 bg-clip-text text-transparent reveal">¡Gracias!</h2>
+<p class="text-lg text-text-secondary mt-4 reveal">La ciencia que no se comunica, no transforma.</p>
+<div class="mt-6 reveal">
+<img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/c25fcd33-5daa-47bc-98bd-d670bf01b9d9" alt="QR Code 4PATAS" style="width: 200px; height: 200px; margin: 0 auto; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,188,212,0.3);">
+</div>
+<div class="mt-6 flex items-center justify-center gap-8 reveal">
+<div class="text-center">
+<p class="text-accent-1 font-semibold">🌐 4patas.com.mx</p>
+</div>
+<div class="text-center">
+<p class="text-accent-2 font-semibold">🎙️ Podcast Petcast</p>
+</div>
+<div class="text-center">
+<p class="text-accent-3 font-semibold">📧 Colaboraciones abiertas</p>
+</div>
+</div>
+<p class="text-sm text-text-muted mt-6 tracking-[4px] uppercase reveal">Director Editorial · 4PATAS</p>
+</div>
+</div>
+</div>
+<div class="nav-controls">
+<button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+<div class="slide-dots" id="dots"></div>
+<button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+<span class="slide-counter" id="counter">1 / 24</span>
+</div>
+<script>
+let current = 1;
+const total = 23;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= 23; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) {
+const prev = document.querySelector('.slide.active');
+const next = document.querySelector(`.slide[data-slide="${n}"]`);
+if (prev) prev.classList.remove('active');
+if (next) { next.classList.add('active'); try { animateSlide(next); } catch(e) { console.warn('Motion unavailable:', e); } }
+current = n; updateNav();
+}
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => { d.classList.toggle('active', i + 1 === current); }); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) {
+slide.querySelectorAll('.reveal').forEach((el, i) => {
+el.style.opacity = '0'; el.style.transform = 'translateY(20px)';
+Motion.animate(el, { opacity: 1, transform: 'translateY(0px)' }, { type: 'spring', stiffness: 200, damping: 30, delay: i * 0.12 });
+});
+animateSlideEffects(slide);
+}
+function animateSlideEffects(slide) {
+slide.querySelectorAll('[data-count]:not(.counted)').forEach(el => {
+el.classList.add('counted');
+const target = parseInt(el.dataset.count);
+const suffix = el.dataset.suffix || '', prefix = el.dataset.prefix || '';
+let cur = 0; const step = target / 40;
+const timer = setInterval(() => { cur += step; if (cur >= target) { cur = target; clearInterval(timer); } el.textContent = prefix + Math.round(cur).toLocaleString() + suffix; }, 30);
+});
+slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar, i) => {
+bar.classList.add('fill-init');
+Motion.animate(bar, { width: bar.dataset.width + '%' }, { type: 'spring', stiffness: 100, damping: 20, delay: i * 0.1 });
+});
+}
+document.addEventListener('mousemove', (e) => {
+const spotlight = document.querySelector('.mouse-spotlight');
+if (spotlight) {
+const rgb = getComputedStyle(document.documentElement).getPropertyValue('--glow-color-rgb').trim() || '0,188,212';
+spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(${rgb}, 0.06), transparent 40%)`;
+}
+});
+(function() {
+let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+(function tick() {
+const ox = (mouseX - cx) / cx, oy = (mouseY - cy) / cy;
+document.querySelectorAll('.deco-shape').forEach(shape => {
+const speed = parseFloat(shape.dataset.speed) || 0.03;
+shape.style.transform = `translate(${ox * speed * 100}px, ${oy * speed * 100}px)`;
+});
+requestAnimationFrame(tick);
+})();
+})();
+window.initParticles = function(canvas, options) {
+if (!canvas) return;
+const ctx = canvas.getContext('2d');
+canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+const interactive = options.interactive !== false;
+const count = options.count || (interactive ? 55 : 18);
+let mx = -1000, my = -1000;
+const rgb = getComputedStyle(document.documentElement).getPropertyValue('--glow-color-rgb').trim() || '0,188,212';
+const [r, g, b] = rgb.split(',').map(Number);
+const particles = Array.from({ length: count }, () => ({
+x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+size: Math.random() * 2.5 + 0.8, alpha: Math.random() * 0.35 + 0.1
+}));
+if (interactive) {
+canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; });
+canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; });
+}
+(function animate() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+particles.forEach(p => {
+if (interactive) { const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx * dx + dy * dy); if (dist < 120) { const force = (120 - dist) / 120 * 2; p.vx += (dx / dist) * force * 0.1; p.vy += (dy / dist) * force * 0.1; } }
+p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha})`; ctx.fill();
+});
+requestAnimationFrame(animate);
+})();
+};
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 55 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+animateSlide(document.querySelector('.slide.active'));
+</script>
+</body>
+</html>
